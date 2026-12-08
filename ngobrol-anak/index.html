@@ -284,21 +284,315 @@ function render(){
   }
 }
 
-// ===================== TERJEMAH (AI) =====================
+// ===================== PENERJEMAH PERTANYAAN (tanpa AI) =====================
+// Kata kerja: "variasi1,variasi2|v1|v2|v3|ing"
+const QV_RAW = [
+ "makan|eat|ate|eaten|eating","minum|drink|drank|drunk|drinking","main,bermain,mainkan,memainkan|play|played|played|playing",
+ "tidur,bobo,bobok|sleep|slept|slept|sleeping","mandi|take a bath|took a bath|taken a bath|taking a bath","belajar|study|studied|studied|studying",
+ "baca,membaca,bacain|read|read|read|reading","tulis,menulis|write|wrote|written|writing","menggambar,ngegambar|draw|drew|drawn|drawing",
+ "nonton,menonton,tonton|watch|watched|watched|watching","lihat,melihat,liat|see|saw|seen|seeing","pergi|go|went|gone|going",
+ "pulang|go home|went home|gone home|going home","beli,membeli|buy|bought|bought|buying","pakai,memakai,pake|wear|wore|worn|wearing",
+ "bawa,membawa|bring|brought|brought|bringing","cuci,mencuci|wash|washed|washed|washing","masak,memasak|cook|cooked|cooked|cooking",
+ "buat,membuat,bikin|make|made|made|making","nyanyi,bernyanyi|sing|sang|sung|singing","lari,berlari|run|ran|run|running",
+ "berenang,renang|swim|swam|swum|swimming","mewarnai,warnai,ngewarnain|color|colored|colored|coloring","bantu,membantu,bantuin|help|helped|helped|helping",
+ "cari,mencari,nyari|look for|looked for|looked for|looking for","dengar,mendengar,dengerin,mendengarkan|listen to|listened to|listened to|listening to",
+ "sikatgigi|brush your teeth|brushed your teeth|brushed your teeth|brushing your teeth","duduk|sit down|sat down|sat down|sitting down",
+ "berdiri|stand up|stood up|stood up|standing up","nangis,menangis|cry|cried|cried|crying","bangun|wake up|woke up|woken up|waking up",
+ "datang|come|came|come|coming","ketemu,bertemu|meet|met|met|meeting","telepon,menelepon,nelpon|call|called|called|calling",
+ "ambil,mengambil|take|took|taken|taking","tunggu,menunggu,nunggu|wait|waited|waited|waiting","buka,membuka|open|opened|opened|opening",
+ "tutup,menutup|close|closed|closed|closing","beresin,membereskan,rapikan,merapikan,beres-beres|tidy up|tidied up|tidied up|tidying up",
+ "kerjakan,mengerjakan,ngerjain,ngerjakan|do|did|done|doing","punya|have|had|had|having","tahu,tau|know|knew|known|knowing",
+ "ingat|remember|remembered|remembered|remembering","lupa|forget|forgot|forgotten|forgetting","coba,mencoba,nyoba|try|tried|tried|trying",
+ "pilih,memilih|choose|chose|chosen|choosing","naik|ride|rode|ridden|riding","jatuh|fall down|fell down|fallen down|falling down",
+ "pinjam,meminjam,minjem|borrow|borrowed|borrowed|borrowing","kasih,memberi,berikan,ngasih|give|gave|given|giving","dapat,dapet,mendapat|get|got|got|getting",
+ "ganti,mengganti|change|changed|changed|changing","gantibaju|get dressed|got dressed|got dressed|getting dressed","sarapan|have breakfast|had breakfast|had breakfast|having breakfast",
+ "makansiang|have lunch|had lunch|had lunch|having lunch","makanmalam|have dinner|had dinner|had dinner|having dinner","pipis|go pee|went pee|gone pee|going pee",
+ "berdoa,doa|pray|prayed|prayed|praying","jalan-jalan,jalanjalan|go for a walk|went for a walk|gone for a walk|going for a walk",
+ "pakaisepatu|put on your shoes|put on your shoes|put on your shoes|putting on your shoes","sekolah|go to school|went to school|gone to school|going to school",
+ "mengaji,ngaji|recite the Quran|recited the Quran|recited the Quran|reciting the Quran","peluk,memeluk|hug|hugged|hugged|hugging",
+ "habiskan,menghabiskan,abisin|finish|finished|finished|finishing","antar,mengantar,anterin|take|took|taken|taking","gendong,menggendong|carry|carried|carried|carrying",
+ "mandiin,memandikan|give a bath|gave a bath|given a bath|giving a bath","suapin,menyuapi|feed|fed|fed|feeding","temani,menemani,temenin|stay with|stayed with|stayed with|staying with","bicara,ngomong,bilang|say|said|said|saying","tanya,bertanya,nanya|ask|asked|asked|asking"
+];
+// Kata benda: "variasi|english|tipe" tipe: c=bisa dihitung, u=tak terhitung, p=jamak, n=nama/tanpa artikel
+const QN_RAW = [
+ "nasi|rice|u","roti|bread|u","susu|milk|u","air|water|u","kue|cake|c","eskrim|ice cream|u","mi,mie|noodles|p","ayam|chicken|u","ikan|fish|u","telur|egg|c",
+ "buah|fruit|u","apel|apple|c","pisang|banana|c","jeruk|orange|c","sayur|vegetables|p","permen|candy|u","coklat,cokelat|chocolate|u","jus|juice|u","teh|tea|u",
+ "camilan,snack,jajan|snack|c","mainan|toys|p","bola|ball|c","boneka|doll|c","balok|blocks|p","lego|Lego|n","buku|book|c","bukucerita|storybook|c","pensil|pencil|c",
+ "krayon|crayons|p","tas|bag|c|y","sepatu|shoes|p|y","sandal|sandals|p","baju|clothes|p|y","celana|pants|p|y","topi|hat|c|y","kaoskaki|socks|p|y","jaket|jacket|c|y",
+ "tv,televisi|TV|n","hp,handphone,ponsel|phone|c","tablet|tablet|c","kartun|cartoons|p","film|movie|c","lagu|song|c","gambar|picture|c","pr,tugas|homework|u|y",
+ "gigi|teeth|p|y","tangan|hands|p|y","muka,wajah|face|c|y","rambut|hair|u|y","kaki|feet|p|y","perut|tummy|c|y","kepala|head|c|y","kucing|cat|c","anjing|dog|c",
+ "teman,kawan|friend|c","guru,bu guru,pak guru|teacher|c","nenek|Grandma|n","kakek|Grandpa|n","adik|little brother|c","kakak|big brother|c","sepeda|bike|c",
+ "mobil|car|c","motor|motorbike|c","obat|medicine|u","selimut|blanket|c","bantal|pillow|c","cerita,dongeng|story|c","makanan|food|u","minuman|drink|c",
+ "hewan,binatang|animal|c","warna|color|c","nama|name|c","umur,usia|age|c","perasaan|feelings|p","hari|day|c","sekolahmu_|school|n"
+];
+// Tempat: id|en (setelah "di"/"ke")
+const QP_RAW = [
+ "sekolah|school|1","rumah|home|0","kamar|room|2","kamarmandi|bathroom|2","dapur|kitchen|2","taman|park|1","pantai|beach|1","mall|mall|1","pasar|market|1",
+ "masjid|mosque|1","kolamrenang|swimming pool|1","rumahnenek|Grandma's house|3","kebun|garden|1","toko|store|1","kantor|office|1","dokter|doctor's|1",
+ "atas|upstairs|0","bawah|downstairs|0","luar|outside|0","sini|here|0","sana|there|0","mobil|car|2"
+];
+const QA_RAW = [
+ "lapar,laper|hungry","haus|thirsty","capek,capai,lelah,cape|tired","ngantuk,mengantuk|sleepy","senang,seneng,bahagia,gembira|happy","sedih|sad","marah|angry",
+ "takut|scared","sakit|sick","kenyang|full","bosan,bosen|bored","dingin,kedinginan|cold","panas,gerah,kepanasan|hot","siap|ready","kotor|dirty","bersih|clean",
+ "basah|wet","enak|yummy","susah,sulit|hard","gampang,mudah|easy","sibuk|busy","okay_|okay","bagus|nice","seru|fun","sehat|well","pusing|dizzy","kesal,sebel|upset",
+ "malu|shy","berani|brave","lucu|funny","cantik|pretty","ganteng|handsome","besar,gede|big","kecil|small","benar,betul|right"
+];
+const QT_RAW = ["kemarin|yesterday|past","tadipagi|this morning|past","tadisiang|this afternoon|past","tadimalam|last night|past","tadi|earlier|past",
+ "besok|tomorrow|fut","nanti|later|fut","nantimalam|tonight|fut","sekarang|now|now","hariini|today|now","mingguini|this week|now","mingguDepan|next week|fut"];
+
+function mk(raw,f){ const m={}; raw.forEach(r=>{ const [ids,...rest]=r.split("|"); ids.split(",").forEach(k=>m[k.trim()]=f(rest)); }); return m; }
+const QV=mk(QV_RAW,([v,v2,v3,ing])=>({v,v2,v3,ing}));
+const QN=mk(QN_RAW,([en,t,y])=>({en,t,your:!!y}));
+const QP=mk(QP_RAW,([en,t])=>({en,t:+t}));
+const QA=mk(QA_RAW,([en])=>({en}));
+const QT=mk(QT_RAW,([en,k])=>({en,k}));
+
+const PHRASES=[["di mana","dimana"],["ke mana","kemana"],["dari mana","darimana"],["yang mana","yangmana"],["air putih","air"],["es krim","eskrim"],
+ ["sikat gigi","sikatgigi"],["gosok gigi","sikatgigi"],["ganti baju","gantibaju"],["pakai baju","gantibaju"],["pakai sepatu","pakaisepatu"],["rumah nenek","rumahnenek"],["kaos kaki","kaoskaki"],
+ ["kaus kaki","kaoskaki"],["kolam renang","kolamrenang"],["kamar mandi","kamarmandi"],["buku cerita","bukucerita"],["makan siang","makansiang"],["makan malam","makanmalam"],
+ ["tadi pagi","tadipagi"],["tadi siang","tadisiang"],["tadi malam","tadimalam"],["semalam","tadimalam"],["nanti malam","nantimalam"],["hari ini","hariini"],["minggu ini","mingguini"],
+ ["minggu depan","mingguDepan"],["baik-baik saja","okay_"],["baik baik saja","okay_"],["gak apa-apa","okay_"],["nggak apa-apa","okay_"],["ga apa-apa","okay_"],["tidak apa-apa","okay_"],
+ ["apa-apa","okay_"],["jalan jalan","jalan-jalan"],["bu guru","guru"],["pak guru","guru"],["sama siapa","samasiapa"],["dengan siapa","samasiapa"],["bareng siapa","samasiapa"],
+ ["umur berapa","umurberapa"],["berapa umur","umurberapa"],["usia berapa","umurberapa"],["mau apa","mau apa"]];
+const DIV={dibacakan:"bacain",dibacain:"bacain",dibantu:"bantu",dibantuin:"bantu",dipeluk:"peluk",diantar:"antar",dianter:"antar",digendong:"gendong",dimandikan:"mandiin",disuapi:"suapin",disuapin:"suapin",ditemani:"temani",ditemenin:"temani"};
+const AMBIG_V={gambar:"menggambar"};
+const PARTICLES=new Set(["ya","yah","dong","deh","sih","nih","tuh","kah","nak","sayang","say","dek","adek","de","nduk","le","eh","hayo","coba?","loh","lho","yuk"]);
+const NEG=new Set(["tidak","nggak","gak","ga","enggak","engga","ngga","nda","ndak","gk","tak"]);
+const SUBJ_I=new Set(["aku","saya","ayah","ibu","bunda","mama","papa","papi","mami","abi","umi"]);
+
+function art(n){ if(!n) return ""; if(n.your) return "your "+n.en; if(n.t==="u"||n.t==="p"||n.t==="n") return n.en; return (/^[aeiou]/i.test(n.en)?"an ":"a ")+n.en; }
+function some(n){ if(n.t==="u"||n.t==="p") return "some "+n.en; return art(n); }
+function plural(en,t){ if(t==="p") return en; if(/(s|sh|ch|x)$/.test(en)) return en+"es"; if(/[^aeiou]y$/.test(en)) return en.slice(0,-1)+"ies"; if(/^(fish|candy|rice|bread|milk|water|homework|hair|food)$/.test(en)) return en; if(en==="child") return "children"; if(en.endsWith("s")) return en; return en+"s"; }
+function placeEn(p,dir){ if(p.t===0) return p.en; if(p.t===3) return (dir==="ke"?"to ":"at ")+p.en; if(dir==="ke") return "to "+(p.t===1&&p.en!=="school"?"the ":p.t===2?"the ":"")+p.en;
+  return (p.t===2?"in the ":p.en==="school"?"at ":"at the ")+p.en; }
+
+function qTranslate(input){
+  let s=" "+input.toLowerCase().replace(/[.,!?;:"“”]/g," ").replace(/\s+/g," ")+" ";
+  const isQ=/\?/.test(input);
+  PHRASES.forEach(([a,b])=>{ s=s.split(" "+a+" ").join(" "+b+" "); });
+  let toks=s.trim().split(" ").filter(Boolean);
+  // apakah -> apa (penanda ya/tidak)
+  toks=toks.map(t=>t==="apakah"?"apa?":t==="udah"||t==="dah"?"sudah":t==="gimana"?"bagaimana":t==="kok"||t==="mengapa"?"kenapa":t==="kau"||t==="kamu"||t==="km"||t==="lu"||t==="dirimu"?"kamu":t);
+  const parts=[], unknown=[];
+  const R={q:null,neg:false,tense:null,modal:null,verb:null,obj:null,objPoss:null,adj:null,place:null,placeDir:null,time:null,subj:"you",withWho:false,thisThat:null,nounHead:null,which:false,how:null,polite:false};
+  if(toks[0]==="apa?"&&toks[1]==="kamu"){ toks.shift(); }
+  else if(toks[0]==="apa"&&(toks[1]==="kamu"||QA[toks[1]]||toks[1]==="sudah"||toks[1]==="mau")){ toks.shift(); }
+  for(let i=0;i<toks.length;i++){
+    let t=toks[i];
+    if(t==="apa?") t="apa";
+    if(PARTICLES.has(t)) continue;
+    if(NEG.has(t)&&toks.slice(i+1).every(x=>PARTICLES.has(x))&&i>0){ R.tag=true; continue; }
+    if(DIV[t]){ R.verb=QV[DIV[t]]; R.passive=true; parts.push([t,R.verb.v+" (untuk kamu)"]); continue; }
+    if(AMBIG_V[t]&&!R.verb&&i>0&&/^(sedang|lagi|mau|sudah|tadi|suka|bisa|ayo|kamu)$/.test(toks[i-1])&&!(toks[i+1]&&(toks[i+1]==="ini"||toks[i+1]==="itu"))){ R.verb=QV[AMBIG_V[t]]; parts.push([t,R.verb.v]); continue; }
+    if(t==="ngapain"||t==="ngapa"||t==="ngapa'in"){ R.q="what"; R.verb=QV["kerjakan"]; parts.push([t,"what … do"]); continue; }
+    if(t==="sendiri"){ R.self=true; parts.push([t,"by yourself"]); continue; }
+    if(t==="ada"){ R.ada=true; parts.push([t,"there is / have"]); continue; }
+    if(t==="ayo"||t==="yuk"||t==="mari"){ R.q="lets"; parts.push([t,"let's"]); continue; }
+    if(t==="jangan"){ R.q="dont"; parts.push([t,"don't"]); continue; }
+    if(t==="tolong"){ R.polite=true; if(!R.q) R.q="please"; parts.push([t,"please"]); continue; }
+    if(t==="kamu"){ R.subj="you"; parts.push([t,"you"]); continue; }
+    if(t==="kita"){ R.subj="we"; parts.push([t,"we"]); continue; }
+    if(SUBJ_I.has(t)&&R.modal==="boleh"){ R.subj="I"; parts.push([t,"I"]); continue; }
+    if(t==="ini"||t==="itu"){ R.thisThat=t==="ini"?"this":"that"; parts.push([t,R.thisThat]); continue; }
+    if(t==="apa"){ if(!R.q) R.q="what"; parts.push([t,"what"]); const prev=toks[i-1]; if(prev&&QN[prev]&&R.obj&&R.obj===QN[prev]&&!R.verb){ R.nounHead=R.obj; R.obj=null; } continue; }
+    if(t==="siapa"){ R.q="who"; parts.push([t,"who"]); continue; }
+    if(t==="samasiapa"){ R.q="who"; R.withWho=true; parts.push(["sama siapa","with who"]); continue; }
+    if(t==="dimana"){ R.q="where"; parts.push(["di mana","where"]); continue; }
+    if(t==="kemana"){ R.q="whereto"; parts.push(["ke mana","where (to)"]); continue; }
+    if(t==="darimana"){ R.q="wherefrom"; parts.push(["dari mana","where from"]); continue; }
+    if(t==="kapan"){ R.q="when"; parts.push([t,"when"]); continue; }
+    if(t==="kenapa"){ R.q="why"; parts.push([t,"why"]); continue; }
+    if(t==="bagaimana"){ R.q="how"; parts.push([t,"how"]); continue; }
+    if(t==="umurberapa"){ R.q="howold"; parts.push(["umur berapa","how old"]); continue; }
+    if(t==="berapa"){ R.q="howmany"; parts.push([t,"how many"]); continue; }
+    if(t==="yangmana"){ R.q="which"; parts.push(["yang mana","which"]); const prev=toks[i-1]; if(prev&&QN[prev]&&R.obj){ R.nounHead=R.obj; R.obj=null; } continue; }
+    if(t==="mana"){ R.q=R.q||"where"; parts.push([t,"where/which"]); continue; }
+    if(t==="yang"||t==="kalau"||t==="lalu"||t==="terus"||t==="dulu"||t==="saja"||t==="aja"||t==="juga"||t==="lebih") continue;
+    if(NEG.has(t)&&!R.tag){ R.neg=true; parts.push([t,"not"]); continue; }
+    if(t==="sudah"){ R.tense=R.tense||"perf"; parts.push([t,"have … (already)"]); continue; }
+    if(t==="belum"){ R.tense="perf"; R.yet=true; parts.push([t,"yet / not yet"]); continue; }
+    if(t==="sedang"||t==="lagi"&&toks[i+1]&&(QV[toks[i+1]]||/^ngapa/.test(toks[i+1])||AMBIG_V[toks[i+1]])){ R.tense="cont"; parts.push([t,"-ing"]); continue; }
+    if(t==="lagi"){ R.more=true; parts.push([t,"more/again"]); continue; }
+    if(t==="tambah"){ R.more=true; parts.push([t,"more"]); continue; }
+    if(t==="mau"||t==="ingin"||t==="pengen"||t==="pengin"||t==="mo"){ R.modal="want"; parts.push([t,"want (to)"]); continue; }
+    if(t==="bisa"||t==="dapat"&&toks[i+1]&&QV[toks[i+1]]){ R.modal="can"; parts.push([t,"can"]); continue; }
+    if(t==="boleh"){ R.modal="boleh"; parts.push([t,"can / may"]); continue; }
+    if(t==="suka"||t==="senang"&&toks[i+1]&&(QV[toks[i+1]]||QN[toks[i+1]])){ R.modal="like"; parts.push([t,"like"]); continue; }
+    if(t==="perlu"||t==="butuh"){ R.modal="need"; parts.push([t,"need"]); continue; }
+    if(t==="harus"){ R.modal="must"; parts.push([t,"have to"]); continue; }
+    if(t==="akan"){ R.tense="fut"; parts.push([t,"will"]); continue; }
+    if((t==="di"||t==="ke")&&toks[i+1]){ const nx=toks[i+1].replace(/(mu|nya)$/,""); const p=QP[toks[i+1]]||QP[nx]; if(p){ R.place=p; R.placeDir=t; R.placePoss=/mu$/.test(toks[i+1]); parts.push([t+" "+toks[i+1],placeEn(p,t)]); i++; continue; } }
+    if(t==="sama"||t==="dengan"||t==="bareng"){ const nx=toks[i+1]; if(nx&&(QN[nx]||QN[nx.replace(/(mu|nya)$/,"")]||SUBJ_I.has(nx))){ const n=QN[nx]||QN[nx.replace(/(mu|nya)$/,"")]; R.with=SUBJ_I.has(nx)?"me":(/mu$/.test(nx)?"your ":"")+(n?n.en:nx); parts.push([t+" "+nx,"with "+R.with]); i++; continue; } continue; }
+    if(QT[t]){ R.time=QT[t]; if(QT[t].k==="past") R.tense=R.tense==="perf"?"perf":"past"; else if(QT[t].k==="fut"&&!R.tense) R.tense="fut"; parts.push([t.replace("tadipagi","tadi pagi").replace("hariini","hari ini"),QT[t].en]); continue; }
+    if(QV[t]&&!R.verb){ R.verb=QV[t]; parts.push([t,R.verb.v]); continue; }
+    if(QA[t]&&!R.adj){ R.adj=QA[t]; parts.push([t==="okay_"?"baik-baik saja":t,R.adj.en]); continue; }
+    let base=t, poss=null;
+    if(!QN[t]){ const m=t.match(/^(.+?)-?(mu|nya)$/); if(m&&(QN[m[1]]||QP[m[1]])){ base=m[1]; poss=m[2]; } }
+    if(QN[base]){ const n=QN[base]; if(!R.obj){ R.obj=n; R.objPoss=poss; } else if(!R.obj2){ R.obj2=n; } parts.push([t,(poss==="mu"?"your ":poss==="nya"?"the ":"")+n.en]); continue; }
+    if(QP[base]&&poss){ R.place=QP[base]; R.placeDir="di"; parts.push([t,(poss==="mu"?"your ":"the ")+QP[base].en]); continue; }
+    if(QV[base]&&!R.verb){ R.verb=QV[base]; parts.push([t,R.verb.v]); continue; }
+    if(/^\d+$/.test(t)){ R.num=t; continue; }
+    unknown.push(t);
+  }
+  R.isQ=isQ||!!R.q&&R.q!=="lets"&&R.q!=="dont"&&R.q!=="please";
+  const out=build(R);
+  if(!out||unknown.length>=2||(unknown.length&&/^(How are you\?|What is it\?|Who is it\?|What's wrong\?|Do you want it\?)$/.test(out.en))) return {ok:false,unknown,parts};
+  return {ok:true,en:out.en,ans:out.ans||[],parts,unknown};
+}
+
+function objEn(R,mode){
+  if(!R.obj) return "";
+  const n=R.obj;
+  if(R.verb&&R.verb.v==="play"&&!R.objPoss){ if(n.en==="ball") return "ball"; if(n.t==="c"||n.t==="p") return "with "+(n.your?"your ":n.t==="p"?"":"a ")+n.en; }
+  if(R.objPoss==="mu") return "your "+n.en;
+  if(R.objPoss==="nya") return "the "+n.en;
+  if(mode==="some") return R.more?(n.t==="c"?"another "+n.en:"some more "+n.en):some(n);
+  return art(n);
+}
+function tail(R){ const a=[]; if(R.self) a.push("by yourself"); if(R.with) a.push("with "+R.with); if(R.place) a.push(R.placePoss?"your "+R.place.en:placeEn(R.place,R.placeDir||"di")); if(R.time&&R.time.en!=="earlier") a.push(R.time.en); return a.length?" "+a.join(" "):""; }
+const capS=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function S(R){ return R.subj==="we"?{p:"we",be:"are",was:"were",have:"have",I:"We"}:R.subj==="I"?{p:"I",be:"am",was:"was",have:"have",I:"I"}:{p:"you",be:"are",was:"were",have:"have",I:"I"}; }
+
+function build(R){
+  if(!R.isQ&&R.subj==="we"&&!R.q){ const V0=R.verb, T0=tail(R), O0=objEn(R);
+    if(V0) return {en:`We ${R.tense==="past"?V0.v2:"will "+V0.v}${O0?" "+O0:""}${T0}.`,ans:[["Yay!","Hore!"],["Okay!","Oke!"]]};
+    if(R.place) return {en:`We're going ${placeEn(R.place,"ke")}${R.time&&R.time.en!=="earlier"?" "+R.time.en:""}.`,ans:[["Yay!","Hore!"],["Really?","Beneran?"]]}; }
+  const s=S(R), V=R.verb, O=objEn(R), T=tail(R), q=R.q;
+  const yn=(aux)=>({do:["Yes, I do.","Iya."],"don't":["No, I don't.","Nggak."],are:["Yes, I am.","Iya."],"not":["No, I'm not.","Nggak."],can:["Yes, I can!","Bisa!"],"can't":["No, I can't.","Nggak bisa."],did:["Yes, I did.","Iya, sudah."],"didn't":["No, I didn't.","Nggak."],have:["Yes, I have.","Sudah."],yet:["Not yet.","Belum."],will:["Yes, I will.","Iya."],"won't":["No, I won't.","Nggak."],was:["Yes, I was.","Iya."],"wasn't":["No, I wasn't.","Nggak."]})[aux];
+  const vp=(form)=>{ if(!V) return ""; let x=V[form]; if(O) x+=" "+O; return x; };
+  // perintah
+  if(q==="lets"){ if(V) return {en:`Let's ${vp("v").replace(/ your (teeth|shoes)/," our $1")}${T}!`,ans:[["Okay!","Oke!"],["Yay!","Hore!"]]}; if(R.place) return {en:`Let's go${T}!`,ans:[["Okay!","Oke!"]]}; return null; }
+  if(q==="dont"){ if(V) return {en:`Don't ${vp("v")}${T}.`,ans:[["Okay.","Oke."],["Sorry.","Maaf."]]}; if(R.adj) return {en:`Don't be ${R.adj.en}.`,ans:[["Okay.","Oke."]]}; return null; }
+  if(q==="please"&&!/what|who|where|when|why|how/.test(q)){ if(V) return {en:`Please ${vp("v")}${T}.`,ans:[["Okay!","Oke!"]]}; return null; }
+  // kata tanya
+  if(q==="what"){
+    if(R.nounHead&&!V){ const nh=R.nounHead.en; if(R.thisThat) return {en:`What ${nh} is ${R.thisThat}?`,ans:[[`It's ___.`,`Itu ___.`]]}; if(R.modal==="like") return {en:`What ${nh} do you like?`,ans:[[`I like ___.`,`Aku suka ___.`]]}; if(R.modal==="want") return {en:`What ${nh} do you want?`,ans:[[`I want ___.`,`Aku mau ___.`]]}; return {en:`What ${nh} is it?`,ans:[[`It's ___.`,`Itu ___.`]]}; }
+    const head=R.nounHead?`What ${R.nounHead.en}`:"What";
+    if(V){
+      const v=V.v.replace(/ (your teeth|a bath)$/,"");
+      if(R.modal==="want") return {en:`${head} do ${s.p} want to ${V.v}${T}?`,ans:[[`I want to ${V.v} ___.`,`Aku mau ${"…"}`]]};
+      if(R.modal==="like") return {en:`${head} do ${s.p} like to ${V.v}?`,ans:[[`I like to ${V.v} ___.`,`Aku suka …`]]};
+      if(R.modal==="can") return {en:`${head} can ${s.p} ${V.v}?`,ans:[[`I can ${V.v} ___.`,`Aku bisa …`]]};
+      if(R.tense==="cont"||(!R.tense&&!R.modal&&R.time&&R.time.k==="now")) return {en:`${head} ${s.be==="are"?"are":"am"} ${s.p} ${V.ing}${T}?`,ans:[[`I'm ${V.ing} ___.`,`Aku sedang …`]]};
+      if(R.tense==="past") return {en:`${head} did ${s.p} ${V.v}${T}?`,ans:[[`I ${V.v2} ___.`,`Aku (tadi) …`]]};
+      if(R.tense==="perf") return {en:`${head} ${s.p==="you"?"have you":"have "+s.p} ${V.v3}${T}?`,ans:[[`I have ${V.v3} ___.`,`Aku sudah …`]]};
+      if(R.tense==="fut") return {en:`${head} will ${s.p} ${V.v}${T}?`,ans:[[`I will ${V.v} ___.`,`Aku akan …`]]};
+      return {en:`${head} do ${s.p} ${V.v}${T}?`,ans:[[`I ${V.v} ___.`,`Aku …`]]};
+    }
+    if(R.tense==="cont"||R.time&&R.time.k==="now") return {en:`What are you doing${T}?`,ans:[["I'm playing.","Aku sedang main."],["I'm drawing.","Aku sedang menggambar."]]};
+    if(R.tense==="past"&&!R.obj) return {en:`What did you do${T}?`,ans:[["I played ___.","Aku main ___."]]};
+    if(R.modal==="want") return {en:`What do you want${T}?`,ans:[["I want ___.","Aku mau ___."]]};
+    if(R.modal==="like") return {en:`What do you like?`,ans:[["I like ___.","Aku suka ___."]]};
+    if(R.thisThat) return {en:`What is ${R.thisThat}?`,ans:[["It's a ___.","Itu ___."]]};
+    if(R.obj&&R.objPoss) return {en:`What is ${objEn(R)}?`,ans:[["It's ___.","Itu ___."]]};
+    if(R.place) return {en:`What is ${R.placePoss?"in your "+R.place.en:placeEn(R.place,"di").replace(/^at /,"at ").replace(/^/,"")}?`.replace("What is at","What is at"),ans:[["There is ___.","Ada ___."]]};
+    return {en:"What is it?",ans:[["It's ___.","Itu ___."]]};
+  }
+  if(q==="who"){
+    if(R.withWho&&V){ if(R.tense==="past"||R.time&&R.time.k==="past") return {en:`Who did you ${V.v} with${T}?`,ans:[[`I ${V.v2} with ___.`,`Aku ${"…"} sama ___.`]]};
+      if(R.modal==="want") return {en:`Who do you want to ${V.v} with${T}?`,ans:[[`I want to ${V.v} with ___.`,`Aku mau … sama ___.`]]};
+      if(R.tense==="cont") return {en:`Who are you ${V.ing} with?`,ans:[[`I'm ${V.ing} with ___.`,`Aku sedang … sama ___.`]]};
+      return {en:`Who do you ${V.v} with${T}?`,ans:[[`I ${V.v} with ___.`,`Aku … sama ___.`]]}; }
+    if(R.withWho&&R.place) return {en:`Who were you${T} with?`,ans:[["I was with ___.","Aku sama ___."]]};
+    if(R.obj&&R.obj.en==="name") return {en:R.obj2?`What is your ${R.obj2.en}'s name?`:`What is your name?`,ans:[["Her/His name is ___.","Namanya ___."]]};
+    if(R.thisThat) return {en:`Who is ${R.thisThat}?`,ans:[[`${R.thisThat==="this"?"This":"That"} is my ___.`,`Itu ___.`]]};
+    if(V) return {en:R.tense==="past"?`Who ${V.v2} ${O||"it"}${T}?`:`Who is ${V.ing}${O?" "+O:""}${T}?`,ans:[["___ did.","___."]]};
+    if(R.obj) return {en:`Who is ${objEn(R)}?`,ans:[["My ___ is ___.","___."]]};
+    return {en:"Who is it?",ans:[["It's ___.","Itu ___."]]};
+  }
+  if(q==="where"){
+    if(V){ if(R.tense==="past") return {en:`Where did you ${vp("v")}${T}?`,ans:[["I ___ at ___.","Di ___."]]}; if(R.modal==="want") return {en:`Where do you want to ${vp("v")}${T}?`,ans:[["I want to ___ at ___.","Di ___."]]}; if(R.tense==="cont") return {en:`Where are you ${vp("ing")}?`,ans:[["I'm ___ in the ___.","Di ___."]]}; return {en:`Where do you ${vp("v")}${T}?`,ans:[["At ___.","Di ___."]]}; }
+    if(R.obj){ const o=objEn(R)||art(R.obj); const pl=R.obj.t==="p"; return {en:`Where ${pl?"are":"is"} ${R.objPoss?o:"the "+R.obj.en}?`,ans:[[pl?"They're in the ___.":"It's in the ___.","Ada di ___."],["I don't know.","Aku nggak tahu."]]}; }
+    if(R.tense==="past"||R.time&&R.time.k==="past") return {en:`Where were you${T}?`,ans:[["I was at ___.","Aku di ___."]]};
+    return {en:`Where are ${s.p}?`,ans:[["I'm here!","Aku di sini!"],["I'm in my room.","Aku di kamar."]]};
+  }
+  if(q==="whereto"){
+    if(R.tense==="past"||R.time&&R.time.k==="past") return {en:`Where did ${s.p} go${T}?`,ans:[["I went to ___.","Aku ke ___."]]};
+    if(R.modal==="want") return {en:`Where do ${s.p} want to go${T}?`,ans:[["I want to go to ___.","Aku mau ke ___."]]};
+    if(R.tense==="fut") return {en:`Where will ${s.p} go${T}?`,ans:[["We will go to ___.","Kita akan ke ___."]]};
+    return {en:`Where are ${s.p} going${T}?`,ans:[[s.p==="we"?"We're going to ___.":"I'm going to ___.","Ke ___."]]};
+  }
+  if(q==="wherefrom"){ if(V) return {en:`Where did you ${vp("v")} from?`,ans:[["From ___.","Dari ___."]]}; if(R.obj) return {en:`Where did you get ${objEn(R)||"the "+R.obj.en}?`,ans:[["From ___.","Dari ___."]]}; return {en:"Where did you come from?",ans:[["From ___.","Dari ___."]]}; }
+  if(q==="when"){
+    if(V){ if(R.tense==="past"||R.tense==="perf") return {en:`When did you ${vp("v")}${T}?`,ans:[["___ ago.","Tadi ___."]]}; if(R.modal==="want") return {en:`When do you want to ${vp("v")}${T}?`,ans:[["Now!","Sekarang!"],["Later.","Nanti."]]}; if(R.tense==="fut") return {en:`When will you ${vp("v")}?`,ans:[["Later.","Nanti."]]}; return {en:`When do you ${vp("v")}${T}?`,ans:[["In the ___.","Kalau ___."]]}; }
+    if(R.place) return {en:`When are we going ${placeEn(R.place,"ke")}?`,ans:[["Tomorrow.","Besok."]]};
+    return null;
+  }
+  if(q==="why"){
+    if(R.adj){ const past=R.tense==="past"; return {en:`Why ${past?s.was:s.be} ${s.p}${R.neg?" not":""} ${R.adj.en}${T}?`,ans:[["Because ___.","Karena ___."]]}; }
+    if(V&&R.yet) return {en:`Why haven't you ${vp("v3")} yet?`,ans:[["Because ___.","Karena ___."]]};
+    if(V){ if(R.neg) return {en:`Why ${R.tense==="past"?"didn't":"don't"} you ${vp("v")}${T}?`,ans:[["Because ___.","Karena ___."]]}; if(R.tense==="past") return {en:`Why did you ${vp("v")}${T}?`,ans:[["Because ___.","Karena ___."]]}; if(R.modal==="want") return {en:`Why do you want to ${vp("v")}?`,ans:[["Because ___.","Karena ___."]]}; return {en:`Why are you ${vp("ing")}${T}?`,ans:[["Because ___.","Karena ___."]]}; }
+    return {en:"What's wrong?",ans:[["I'm sad.","Aku sedih."],["I'm okay.","Aku nggak apa-apa."]]};
+  }
+  if(q==="how"){
+    if(R.obj&&R.obj.en==="feelings") return {en:"How do you feel?",ans:[["I feel ___.","Aku merasa ___."],["I feel happy.","Aku senang."]]};
+    if(R.obj||R.place&&R.placePoss){ const o=R.obj?(objEn(R)||"the "+R.obj.en):"your "+R.place.en; const past=R.tense==="past"||(R.time&&(R.time.k==="past"||R.time.en==="today")); return {en:`How ${past?"was":"is"} ${o}${R.time&&R.time.en!=="earlier"?" "+R.time.en:""}?`,ans:[[past?"It was fun!":"It's good!",past?"Seru!":"Bagus!"],[past?"It was okay.":"It's okay.","Biasa saja."]]}; }
+    if(R.place&&(R.tense==="past"||R.time)) return {en:`How was ${R.place.en==="school"?"school":"the "+R.place.en}${R.time&&R.time.en!=="earlier"?" "+R.time.en:" today"}?`,ans:[["It was fun!","Seru!"],["It was okay.","Biasa saja."]]};
+    if(V) return {en:`How do you ${vp("v")}?`,ans:[["Like this!","Begini!"]]};
+    if(R.adj) return {en:`How ${R.adj.en} are you?`,ans:[["Very ___!","Sangat ___!"]]};
+    return {en:"How are you?",ans:[["I'm good!","Aku baik!"],["I'm tired.","Aku capek."]]};
+  }
+  if(q==="howold") return {en:"How old are you?",ans:[["I'm ___ years old.","Umurku ___ tahun."]]};
+  if(q==="howmany"){
+    if(R.obj&&R.obj.en==="age") return {en:"How old are you?",ans:[["I'm ___ years old.","Umurku ___ tahun."]]};
+    if(!R.obj) return {en:"How many?",ans:[["___.","___."]]};
+    const pl=plural(R.obj.en,R.obj.t);
+    if(V){ if(R.tense==="past") return {en:`How many ${pl} did you ${V.v}${T}?`,ans:[[`I ${V.v2} ___.`,`___.`]]}; if(R.modal==="want") return {en:`How many ${pl} do you want?`,ans:[["I want ___.","Aku mau ___."]]}; return {en:`How many ${pl} do you ${V.v}${T}?`,ans:[["___.","___."]]}; }
+    if(R.modal==="want") return {en:`How many ${pl} do you want?`,ans:[["I want ___, please.","Aku mau ___."]]};
+    if(R.objPoss==="mu") return {en:`How many ${pl} do you have?`,ans:[["I have ___.","Aku punya ___."]]};
+    return {en:`How many ${pl} are there${T}?`,ans:[["There are ___.","Ada ___."]]};
+  }
+  if(q==="which"){ const nh=R.nounHead?R.nounHead.en:"one"; if(R.modal==="like") return {en:`Which ${nh} do you like?`,ans:[["This one!","Yang ini!"]]}; return {en:`Which ${nh} do you want?`,ans:[["This one, please.","Yang ini."],["That one.","Yang itu."]]}; }
+  // pertanyaan ya / tidak
+  const neg=R.neg;
+  if(R.modal==="boleh"){ const who=R.subj==="I"?"I":"I"; if(V) return {en:`Can ${who} ${vp("v")}${!O&&/^(help|hug|carry|feed|stay with)$/.test(V.v)?" you":""}${T}?`,ans:[["Sure!","Boleh!"],["Not now.","Jangan sekarang."]]}; if(R.obj) return {en:`Can I have ${objEn(R,"some")}?`,ans:[["Sure!","Boleh!"]]}; return {en:"May I?",ans:[["Sure!","Boleh!"]]}; }
+  if(R.modal==="can"&&V) return {en:`${neg?"Can't":"Can"} ${s.p} ${vp("v")}${T}?`,ans:[yn("can"),yn("can't")]};
+  if(R.modal==="want"&&R.passive&&V){ if(V.v==="hug") return {en:"Do you want a hug?",ans:[["Yes, please.","Iya, mau."],["Not now.","Nanti saja."]]}; return {en:`Do you want me to ${V.v} you${O?" "+O:""}${T}?`,ans:[["Yes, please.","Iya, mau."],["No, thank you.","Nggak, terima kasih."]]}; }
+  if(R.modal==="want"){ if(V) return {en:`${neg?"Don't":"Do"} ${s.p} want to ${vp("v")}${T}?`,ans:[yn("do"),yn("don't")]}; if(R.obj) return {en:`${neg?"Don't":"Do"} ${s.p} want ${objEn(R,"some")}${T}?`,ans:[["Yes, please.","Iya, mau."],["No, thank you.","Nggak, terima kasih."]]}; if(R.more) return {en:"Do you want some more?",ans:[["Yes, please.","Iya, mau."],["No, thank you.","Nggak, terima kasih."]]}; if(R.place) return {en:`Do you want to go ${placeEn(R.place,"ke")}${R.time?" "+R.time.en:""}?`,ans:[yn("do"),yn("don't")]}; return {en:"Do you want it?",ans:[["Yes, please.","Iya, mau."],["No, thank you.","Nggak, terima kasih."]]}; }
+  if(R.modal==="like"){ if(V) return {en:`Do you like ${vp("ing")}?`,ans:[["Yes, I love it!","Iya, suka!"],yn("don't")]}; if(R.obj) return {en:`Do you like ${R.objPoss?objEn(R):R.obj.t==="c"?plural(R.obj.en,"c"):R.obj.en}?`,ans:[["Yes, I love it!","Iya, suka!"],yn("don't")]}; if(R.thisThat) return {en:`Do you like ${R.thisThat==="this"?"it":"that"}?`,ans:[["Yes, I love it!","Iya, suka!"],yn("don't")]}; return {en:"Do you like it?",ans:[["Yes, I love it!","Iya, suka!"],yn("don't")]}; }
+  if(R.modal==="need"){ if(V) return {en:`Do you need to ${vp("v")}?`,ans:[yn("do"),yn("don't")]}; if(R.obj) return {en:`Do you need ${objEn(R,"some")}?`,ans:[yn("do"),yn("don't")]}; return {en:"Do you need help?",ans:[["Yes, please.","Iya."],["No, I can do it.","Nggak, aku bisa sendiri."]]}; }
+  if(R.modal==="must"&&V) return {en:`Do you have to ${vp("v")}${T}?`,ans:[yn("do"),yn("don't")]};
+  if(R.ada&&R.obj&&!V&&!R.adj){ if(R.obj.your) return {en:`Do you have ${R.obj.en==="homework"?"any homework":objEn(R)}${T}?`,ans:[yn("do"),yn("don't")]}; return {en:`${R.obj.t==="p"||R.obj.t==="u"?"Is there any":"Is there "+art(R.obj).replace(/^(a|an) /,"$1 ")} ${R.obj.t==="p"||R.obj.t==="u"?R.obj.en:""}${T}?`.replace(/  +/g," ").replace(" ?","?"),ans:[["Yes, there is.","Ada."],["No, there isn't.","Nggak ada."]]}; }
+  if(V&&V.v==="have"&&R.obj) return {en:`Do you have ${objEn(R,"some")}${T}?`,ans:[yn("do"),yn("don't")]};
+  if(V){
+    if(R.tense==="perf") return {en:`${neg?"Haven't":"Have"} ${s.p} ${vp("v3")}${T}${R.yet||!neg?" yet":""}?`.replace(" yet yet"," yet"),ans:[yn("have"),yn("yet")]};
+    if(R.tense==="cont") return {en:`Are ${s.p} ${vp("ing")}${T}?`,ans:[yn("are"),yn("not")]};
+    if(R.tense==="past") return {en:`${neg?"Didn't":"Did"} ${s.p} ${vp("v")}${T}?`,ans:[yn("did"),yn("didn't")]};
+    if(R.tense==="fut") return {en:`Will ${s.p} ${vp("v")}${T}?`,ans:[yn("will"),yn("won't")]};
+    if(R.time&&R.time.k==="now") return {en:`Are ${s.p} ${vp("ing")}${T}?`,ans:[yn("are"),yn("not")]};
+    return {en:`${neg?"Don't":"Do"} ${s.p} ${vp("v")}${T}?`,ans:[yn("do"),yn("don't")]};
+  }
+  if(R.adj){
+    if(R.tense==="past") return {en:`${neg?"Weren't":"Were"} ${s.p} ${R.adj.en}${T}?`,ans:[yn("was"),yn("wasn't")]};
+    if(R.tense==="fut") return {en:`Will ${s.p} be ${R.adj.en}${T}?`,ans:[yn("will"),yn("won't")]};
+    if(R.adj.en==="yummy"&&!R.objPoss) return {en:R.obj?`Is ${objEn(R)||"the "+R.obj.en} yummy?`:"Is it yummy?",ans:[["Yes, it's yummy!","Iya, enak!"],["No, I don't like it.","Nggak, aku nggak suka."]]};
+    if(R.obj) return {en:`${R.obj.t==="p"?"Are":"Is"} ${objEn(R)||"the "+R.obj.en} ${R.adj.en}?`,ans:[["Yes!","Iya!"],["No.","Nggak."]]};
+    return {en:`${neg?"Aren't":"Are"} ${s.p} ${R.adj.en}${T}?`,ans:[yn("are"),yn("not")]};
+  }
+  if(R.thisThat&&R.obj) return {en:`Is ${R.thisThat} ${R.objPoss?objEn(R):art(R.obj)}?`,ans:[["Yes, it is.","Iya."],["No, it isn't.","Bukan."]]};
+  if(R.obj&&R.more) return {en:`Do you want ${objEn(R,"some")}?`,ans:[["Yes, please.","Iya, mau."],["No, thank you.","Nggak, terima kasih."]]};
+  if(R.obj&&!R.place) return {en:`${capS(objEn(R,"some")||R.obj.en)}?`,ans:[["Yes, please.","Iya, mau."],["No, thank you.","Nggak, terima kasih."]]};
+  if(R.place) return {en:`${R.tense==="past"?"Were":"Are"} you ${placeEn(R.place,R.placeDir||"di")}?`,ans:[yn("are"),yn("not")]};
+  return null;
+}
+
+// ===================== TERJEMAH =====================
 const TR={text:"",busy:false,res:null,err:""};
 function localMatch(t){ const w=t.toLowerCase().split(/\s+/).filter(x=>x.length>2); if(!w.length) return []; return ALL.map(p=>({p,s:w.filter(x=>(fill(p.idn)+" "+p.ans.map(a=>a[1]).join(" ")).toLowerCase().includes(x)).length})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.p); }
 function renderTr(){
   const app=$("#app");
-  app.innerHTML=`<h1>🔄 Terjemah</h1><p class="sub">Tulis apa yang ingin kamu katakan ke anak dalam bahasa Indonesia, nanti keluar versi bahasa Inggris yang sederhana untuk anak, plus kemungkinan jawaban anak.</p>
+  app.innerHTML=`<h1>🔄 Terjemah</h1><p class="sub">Tulis pertanyaan atau ajakan untuk anak dalam bahasa Indonesia (boleh bahasa sehari-hari: "lagi ngapain?", "udah mandi belum?"). Keluar bahasa Inggrisnya, susunan katanya, dan pola jawaban anak.</p>
     ${settings()}
     <div class="card">
       <textarea id="tx" rows="3" placeholder="Contoh: Nak, ayo cepat pakai sepatu, kita sudah terlambat" style="width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);resize:vertical">${esc(TR.text)}</textarea>
+      <div class="chips" style="margin-top:10px;flex-wrap:wrap;overflow:visible">${["Kamu mau makan apa?","Tadi di sekolah main sama siapa?","Udah mandi belum?","Kenapa kamu nangis?","Lagi ngapain?","Mainanmu di mana?","Gimana sekolahmu hari ini?","Mau dibacakan cerita?"].map(x=>`<button class="chip ex" style="font-size:13px;padding:6px 10px">${esc(x)}</button>`).join("")}</div>
       <button class="btn full" id="go" style="margin-top:10px" ${TR.busy?"disabled":""}>${TR.busy?'<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>Menerjemahkan…':"Terjemahkan"}</button>
-      ${sampleChecked&&!sample?`<p class="note">Penerjemah AI hanya berjalan saat halaman dibuka di claude.ai. Di sini kamu tetap bisa mencari kalimat yang mirip dari daftar.</p>`:""}
+      ${sampleChecked&&!sample?`<p class="note">Penerjemah ini paling pas untuk pertanyaan, ajakan, dan larangan sehari-hari ke anak. Kalimat panjang yang rumit lebih akurat di versi claude.ai (pakai AI).</p>`:""}
     </div>
     <div id="out"></div>`;
   bindSettings();
   const tx=$("#tx"); tx.oninput=()=>{ TR.text=tx.value; };
+  document.querySelectorAll(".chip.ex").forEach(b=>b.onclick=()=>{ TR.text=b.textContent; doTr(); });
   $("#go").onclick=doTr;
   drawTr();
 }
@@ -309,6 +603,7 @@ function drawTr(){
   const r=TR.res, id="c_"+Math.abs([...TR.res.en].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
   const card={id,idn:TR.res.src,en:r.en,ans:(r.jawaban||[]).map(a=>[a.en,a.id]),tip:r.catatan||""};
   out.innerHTML=`${phraseCard(card)}
+    ${(r.parts||[]).length?`<div class="card"><p class="label">Susunan kata</p><div style="display:flex;flex-wrap:wrap;gap:6px">${r.parts.map(([a,b])=>`<span style="background:#f3f6ff;border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:13.5px"><b>${esc(a)}</b> → ${esc(b)}</span>`).join("")}</div>${(r.unknown||[]).length?`<p class="note" style="text-align:left;margin-top:10px">⚠️ Kata belum dikenal: <b>${esc(r.unknown.join(", "))}</b>. Hasil mungkin kurang tepat; coba pakai kata yang lebih sederhana.</p>`:""}</div>`:""}
     ${(r.lain||[]).length?`<div class="card"><p class="label">Cara lain mengatakannya</p>${r.lain.map(x=>`<div class="ans a" style="display:flex;gap:8px;align-items:center;padding:5px 0"><span style="flex:1;font-size:16px">${esc(x)}</span><button class="spk sm" data-say="${esc(x)}">🔊</button></div>`).join("")}</div>`:""}
     <button class="btn ghost full" id="keep">＋ Simpan ke Kalimatku (favorit)</button>`;
   bindCards();
@@ -319,7 +614,12 @@ async function doTr(){
   TR.err=""; TR.res=null; TR.alt="";
   const near=localMatch(t);
   const altHtml=near.length?`<p class="label" style="margin:16px 4px 8px">Kalimat mirip dari daftar</p>${near.map(p=>phraseCard(p)).join("")}`:"";
-  if(!sample){ TR.alt=altHtml||`<div class="card" style="color:var(--muted)">Tidak ada kalimat mirip di daftar.</div>`; drawTr(); return; }
+  const rule=qTranslate(t);
+  const ruleRes=rule.ok?{en:rule.en,lain:[],jawaban:rule.ans.map(a=>({en:a[0],id:a[1]})),catatan:"",parts:rule.parts,unknown:rule.unknown,src:t}:null;
+  if(!sample){
+    if(ruleRes){ TR.res=ruleRes; TR.alt=""; renderTr(); say(ruleRes.en); setTimeout(()=>{ const o=$("#out"); if(o) o.scrollIntoView({behavior:"smooth",block:"start"}); },50); return; }
+    TR.err="Kalimat ini belum bisa diterjemahkan otomatis."+(rule.unknown.length?` Kata yang belum dikenal: ${rule.unknown.join(", ")}.`:"")+" Coba tulis lebih sederhana, misalnya \"Kamu mau makan apa?\".";
+    TR.alt=altHtml; renderTr(); return; }
   TR.busy=true; renderTr();
   const prompt=`Kamu membantu orang tua Indonesia yang baru belajar bahasa Inggris untuk berbicara dengan anaknya yang masih kecil (usia TK/SD awal). Orang tua adalah ${P()} (anak memanggilnya ${D()}).
 
@@ -338,14 +638,15 @@ Balas HANYA JSON valid:
     const res=await sample(prompt,{modelTier:"quick"});
     const m=String(res.text).match(/\{[\s\S]*\}/); const j=JSON.parse(m[0]);
     if(!j.en) throw new Error("x");
-    TR.res={...j,src:t};
+    TR.res={...j,src:t,parts:rule.ok?rule.parts:[]};
   }catch(e){
-    TR.err=e&&e.code==="rate_limited"?"Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.":e&&e.code==="not_granted"?"Akses AI tidak diizinkan.":"Gagal menerjemahkan. Coba lagi.";
     if(e&&e.code==="not_granted") sample=null;
-    TR.alt=altHtml;
+    if(ruleRes){ TR.res=ruleRes; }
+    else { TR.err=e&&e.code==="rate_limited"?"Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.":"Gagal menerjemahkan. Coba tulis lebih sederhana."; TR.alt=altHtml; }
   }
   TR.busy=false; renderTr();
   if(TR.res) say(TR.res.en);
+  setTimeout(()=>{ const o=$("#out"); if(o) o.scrollIntoView({behavior:"smooth",block:"start"}); },50);
 }
 
 // ===================== LATIHAN =====================
