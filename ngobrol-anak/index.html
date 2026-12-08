@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ngobrol Bareng Anak · English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f3f7ff;--ink:#22263f;--muted:#6c7190;--card:#fff;--line:#e3e8f4;--pri:#3d6af2;--pri-soft:#e6edff;--warm:#ff8a4c;--ok:#1fa868;--ok-soft:#e2f6ec;--star:#f5b301;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+  button{font-family:inherit;cursor:pointer;border:0;color:inherit;background:none}
+  .hidden{display:none !important}
+  h1{font-family:"Fredoka",sans-serif;font-size:28px;margin:4px 0 2px;color:var(--pri)}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:14.5px;line-height:1.45}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
+  .row{display:flex;gap:8px;align-items:center}
+  .seg{display:flex;background:#e7ecf7;border-radius:12px;padding:4px;gap:2px}
+  .seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  /* search / translate */
+  .search{display:flex;gap:8px}
+  .search input{flex:1;font:inherit;font-size:16px;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+  .search input:focus{outline:none;border-color:var(--pri)}
+  .btn{background:var(--pri);color:#fff;font-weight:700;font-size:15px;padding:13px 16px;border-radius:14px}
+  .btn.ghost{background:#fff;color:var(--pri);border:2px solid var(--pri)}
+  .btn.full{display:block;width:100%;text-align:center}
+  .btn[disabled]{opacity:.5}
+  /* chips */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex-shrink:0;background:#fff;border:2px solid var(--line);border-radius:99px;padding:8px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+  .chip.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
+  /* phrase */
+  .ph{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin-bottom:10px}
+  .ph .idn{font-size:14px;color:var(--muted);margin:0 0 3px}
+  .ph .en{display:flex;align-items:flex-start;gap:10px}
+  .ph .en b{flex:1;font-family:"Fredoka",sans-serif;font-weight:600;font-size:21px;line-height:1.25}
+  .spk{flex-shrink:0;width:40px;height:40px;border-radius:12px;background:var(--pri-soft);color:var(--pri);font-size:18px;display:flex;align-items:center;justify-content:center}
+  .spk.sm{width:32px;height:32px;font-size:15px;border-radius:10px}
+  .fav{flex-shrink:0;width:34px;height:40px;font-size:20px;color:#c9cfe0}
+  .fav.on{color:var(--star)}
+  .ans{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  .ans .t{font-size:12px;font-weight:700;color:var(--warm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  .ans .a{display:flex;align-items:center;gap:8px;padding:5px 0}
+  .ans .a span{flex:1;font-size:15.5px;line-height:1.35}
+  .ans .a small{display:block;color:var(--muted);font-size:13px}
+  .tip{font-size:13px;color:#5b4a12;background:#fff6d9;border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.45}
+  /* nav */
+  nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+  nav .in{display:flex;max-width:560px;width:100%}
+  nav button{flex:1;padding:9px 0 10px;font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button .i{font-size:21px}
+  nav button.on{color:var(--pri)}
+  /* practice */
+  .flash{text-align:center;padding:26px 18px}
+  .flash .q{font-size:23px;font-weight:700;line-height:1.35;margin:6px 0 18px}
+  .flash .a{font-family:"Fredoka",sans-serif;font-size:27px;color:var(--pri);margin:10px 0}
+  .note{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.45}
+  .spin{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(61,106,242,.25);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .today{background:linear-gradient(135deg,#3d6af2,#7a5cf0);color:#fff;border:0}
+  .today .label{color:#d9e1ff}
+  .today .ph{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff}
+  .today .ph .idn{color:#dfe5ff}
+  .today .spk{background:rgba(255,255,255,.2);color:#fff}
+  .today .ans .a small{color:#e3e8ff}
+  .today .ans .t{color:#ffd9c2}
+  .today .ans{border-top-color:rgba(255,255,255,.35)}
+  .today .fav{color:rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav><div class="in" id="nav"></div></nav>
+<script>
+// ===================== DATA =====================
+// {P} = Ayah/Ibu (Indonesia), {D} = Daddy/Mommy (Inggris). a = kemungkinan jawaban anak [en, id]
+const SIT = [
+ {k:"pagi",e:"🌅",n:"Pagi",items:[
+  ["Selamat pagi, sayang!","Good morning, sweetie!",[["Good morning, {D}!","Selamat pagi, {P}!"]]],
+  ["Ayo bangun!","Time to wake up!",[["Five more minutes, please.","Lima menit lagi ya."],["Okay, I'm up!","Oke, aku bangun!"]]],
+  ["Tidurmu nyenyak?","Did you sleep well?",[["Yes, I did.","Iya, nyenyak."],["No, I had a bad dream.","Nggak, aku mimpi buruk."]]],
+  ["Ayo cuci muka dan sikat gigi.","Let's wash your face and brush your teeth.",[["Okay!","Oke!"],["I already did.","Aku sudah."]]],
+  ["Kamu mau pakai baju apa?","What do you want to wear?",[["I want to wear the blue shirt.","Aku mau pakai baju biru."]]],
+  ["Sudah siap?","Are you ready?",[["Yes, I'm ready!","Iya, aku siap!"],["Not yet.","Belum."]]],
+  ["Jangan lupa bawa tasmu.","Don't forget your bag.",[["Okay, I've got it.","Oke, sudah kubawa."]]]
+ ]},
+ {k:"makan",e:"🍚",n:"Makan",items:[
+  ["Kamu lapar?","Are you hungry?",[["Yes, I'm hungry.","Iya, aku lapar."],["No, I'm full.","Nggak, aku kenyang."]]],
+  ["Kamu mau makan apa?","What do you want to eat?",[["I want fried rice.","Aku mau nasi goreng."],["I want noodles.","Aku mau mi."]]],
+  ["Ayo makan!","Let's eat!",[["Yummy!","Enak!"]]],
+  ["Enak?","Is it yummy?",[["Yes, it's yummy!","Iya, enak!"],["I don't like it.","Aku nggak suka."]]],
+  ["Mau tambah?","Do you want some more?",[["Yes, please.","Iya, mau."],["No, thank you.","Nggak, terima kasih."]]],
+  ["Habiskan makananmu ya.","Please finish your food.",[["Okay.","Oke."],["I'm full already.","Aku sudah kenyang."]]],
+  ["Jangan lupa berdoa dulu.","Don't forget to pray first.",[["Okay.","Oke."]]],
+  ["Kamu mau minum apa?","What would you like to drink?",[["Water, please.","Air putih."],["Milk, please.","Susu."]]],
+  ["Cuci tanganmu dulu.","Wash your hands first.",[["Okay!","Oke!"],["I already did.","Aku sudah."]]]
+ ]},
+ {k:"mandi",e:"🛁",n:"Mandi",items:[
+  ["Waktunya mandi.","It's bath time.",[["Okay!","Oke!"],["Five more minutes, please.","Lima menit lagi ya."]]],
+  ["Airnya terlalu dingin?","Is the water too cold?",[["Yes, it's cold!","Iya, dingin!"],["No, it's okay.","Nggak, nggak apa-apa."]]],
+  ["Ayo pakai baju.","Let's put on your clothes.",[["Can you help me?","Bisa bantu aku?"]]],
+  ["Ayo sisir rambutmu.","Let's comb your hair.",[["Okay.","Oke."]]],
+  ["Sudah pakai sepatu?","Have you put on your shoes?",[["Yes, I have.","Sudah."],["Not yet.","Belum."]]],
+  ["Bisa pakai sendiri?","Can you do it by yourself?",[["Yes, I can!","Bisa!"],["I need help.","Aku butuh bantuan."]]]
+ ]},
+ {k:"sekolah",e:"🏫",n:"Sekolah",items:[
+  ["Bagaimana sekolahmu hari ini?","How was school today?",[["It was fun!","Seru!"],["It was okay.","Biasa saja."],["It was boring.","Membosankan."]]],
+  ["Kamu belajar apa hari ini?","What did you learn today?",[["I learned about animals.","Aku belajar tentang hewan."]]],
+  ["Kamu main sama siapa?","Who did you play with?",[["I played with my friends.","Aku main sama teman-teman."]]],
+  ["Ada PR?","Do you have any homework?",[["Yes, I do.","Ada."],["No, I don't.","Nggak ada."]]],
+  ["Ayo kerjakan PR-mu.","Let's do your homework.",[["Can you help me?","Bisa bantu aku?"]]],
+  ["Ada yang susah?","Is anything difficult?",[["Yes, this one is hard.","Iya, yang ini susah."],["No, it's easy.","Nggak, gampang."]]],
+  ["Gurumu bilang apa?","What did your teacher say?",[["She said I did a good job.","Kata bu guru aku hebat."]]],
+  ["Kamu senang di sekolah?","Did you have fun at school?",[["Yes, I did!","Iya!"]]]
+ ]},
+ {k:"main",e:"🧸",n:"Main",items:[
+  ["Mau main apa?","What do you want to play?",[["I want to play hide and seek.","Aku mau main petak umpet."],["I want to play with my blocks.","Aku mau main balok."]]],
+  ["Ayo main bersama!","Let's play together!",[["Yay!","Hore!"]]],
+  ["Giliranmu.","It's your turn.",[["My turn!","Giliranku!"]]],
+  ["Sekarang giliran {P}.","Now it's my turn.",[["Okay, your turn.","Oke, giliran {P}."]]],
+  ["Ayo bereskan mainanmu.","Let's tidy up your toys.",[["Can I play a little longer?","Boleh main sebentar lagi?"]]],
+  ["Boleh {P} pinjam?","Can I borrow it?",[["Sure!","Boleh!"],["Wait a minute.","Tunggu sebentar."]]],
+  ["Kamu menggambar apa?","What are you drawing?",[["I'm drawing a cat.","Aku menggambar kucing."]]],
+  ["Wah, warnanya bagus!","Wow, I love the colors!",[["Thank you!","Terima kasih!"]]]
+ ]},
+ {k:"jalan",e:"🚗",n:"Jalan-jalan",items:[
+  ["Ayo kita pergi!","Let's go!",[["Where are we going?","Kita mau ke mana?"]]],
+  ["Pakai sabuk pengaman.","Put on your seat belt.",[["Done!","Sudah!"]]],
+  ["Kita mau ke rumah nenek.","We're going to Grandma's house.",[["Yay!","Hore!"]]],
+  ["Pegang tangan {P}.","Hold my hand.",[["Okay.","Oke."]]],
+  ["Lihat itu!","Look at that!",[["What is it?","Apa itu?"],["Wow!","Wah!"]]],
+  ["Kamu capek?","Are you tired?",[["Yes, I'm tired.","Iya, aku capek."],["No, I'm not.","Nggak."]]],
+  ["Kita sudah sampai.","We're here!",[["Yay!","Hore!"]]],
+  ["Kamu mau beli apa?","What do you want to buy?",[["I want ice cream.","Aku mau es krim."]]]
+ ]},
+ {k:"rasa",e:"💗",n:"Perasaan",items:[
+  ["Kamu kenapa?","What's wrong?",[["I'm sad.","Aku sedih."],["I'm okay.","Aku nggak apa-apa."]]],
+  ["Kenapa kamu menangis?","Why are you crying?",[["I fell down.","Aku jatuh."],["My friend took my toy.","Temanku ambil mainanku."]]],
+  ["Kamu marah?","Are you angry?",[["Yes, I'm angry.","Iya, aku marah."],["No.","Nggak."]]],
+  ["Tidak apa-apa.","It's okay.",[]],
+  ["{P} di sini.","I'm here for you.",[]],
+  ["Mau dipeluk?","Do you want a hug?",[["Yes, please.","Iya, mau."],["Not now.","Nanti saja."]]],
+  ["Bagaimana perasaanmu?","How do you feel?",[["I feel happy.","Aku senang."],["I feel sleepy.","Aku ngantuk."]]],
+  ["{P} sayang kamu.","I love you.",[["I love you too!","Aku juga sayang {P}!"]]]
+ ]},
+ {k:"puji",e:"🌟",n:"Pujian",items:[
+  ["Kerja bagus!","Good job!",[["Thank you!","Terima kasih!"]]],
+  ["{P} bangga padamu.","I'm proud of you.",[["Thank you, {D}!","Terima kasih, {P}!"]]],
+  ["Kamu pintar sekali!","You're so smart!",[]],
+  ["Ayo coba lagi.","Let's try again.",[["Okay!","Oke!"]]],
+  ["Kamu pasti bisa!","You can do it!",[["I'll try.","Aku coba."]]],
+  ["Salah itu tidak apa-apa.","It's okay to make mistakes.",[]],
+  ["Terima kasih sudah membantu.","Thank you for helping.",[["You're welcome!","Sama-sama!"]]],
+  ["Wah, hebat!","Wow, amazing!",[]]
+ ]},
+ {k:"aturan",e:"🙅",n:"Aturan",items:[
+  ["Hati-hati!","Be careful!",[["Okay.","Oke."]]],
+  ["Jangan lari ya.","Please don't run.",[["Sorry.","Maaf."]]],
+  ["Jangan pegang itu, bahaya.","Don't touch that. It's dangerous.",[["Okay.","Oke."]]],
+  ["Ayo berbagi dengan adik.","Please share with your little brother.",[["Okay, here you go.","Oke, ini."]],"Adik perempuan: your little sister."],
+  ["Bilang terima kasih.","Say thank you.",[["Thank you!","Terima kasih!"]]],
+  ["Bilang maaf.","Say sorry.",[["I'm sorry.","Maaf."]]],
+  ["Main HP-nya sudah cukup ya.","That's enough screen time.",[["One more minute, please?","Satu menit lagi ya?"]]],
+  ["Pelankan suaramu ya.","Please use a quiet voice.",[["Okay.","Oke."]]],
+  ["Dengarkan {P} dulu.","Please listen to me first.",[]]
+ ]},
+ {k:"tidur",e:"🌙",n:"Tidur",items:[
+  ["Sudah waktunya tidur.","It's bedtime.",[["I'm not sleepy yet.","Aku belum ngantuk."],["Okay.","Oke."]]],
+  ["Kamu ngantuk?","Are you sleepy?",[["Yes, I'm sleepy.","Iya, ngantuk."],["No, I'm not.","Nggak."]]],
+  ["Mau dibacakan cerita?","Do you want a story?",[["Yes, please!","Iya, mau!"],["Read me the dinosaur book!","Bacakan buku dinosaurus!"]]],
+  ["Ayo berdoa sebelum tidur.","Let's pray before we sleep.",[]],
+  ["{P} matikan lampunya ya.","I'm turning off the light.",[["Can you leave the light on?","Lampunya jangan dimatikan?"]]],
+  ["Selamat tidur, mimpi indah.","Good night, sweet dreams.",[["Good night, {D}!","Selamat tidur, {P}!"]]],
+  ["Mau minum dulu?","Do you want some water first?",[["Yes, please.","Iya, mau."]]],
+  ["Besok kita main lagi.","We'll play again tomorrow.",[["Promise?","Janji?"]]]
+ ]},
+ {k:"sakit",e:"🤒",n:"Sakit",items:[
+  ["Kamu sakit?","Are you sick?",[["I don't feel well.","Aku nggak enak badan."]]],
+  ["Mana yang sakit?","Where does it hurt?",[["My tummy hurts.","Perutku sakit."],["My head hurts.","Kepalaku sakit."]]],
+  ["Kamu jatuh?","Did you fall down?",[["Yes, I fell.","Iya, aku jatuh."]]],
+  ["Coba {P} lihat.","Let me see.",[]],
+  ["Minum obatnya ya.","Please take your medicine.",[["It tastes bad!","Rasanya nggak enak!"]]],
+  ["Istirahat dulu ya.","Get some rest.",[]],
+  ["Sudah lebih baik?","Do you feel better?",[["Yes, I feel better.","Iya, sudah enakan."],["Not yet.","Belum."]]]
+ ]},
+ {k:"tanya",e:"❓",n:"Tanya-jawab",items:[
+  ["Ini apa?","What is this?",[["It's a ball.","Ini bola."]],"Pakai What untuk menanyakan benda."],
+  ["Warna apa ini?","What color is this?",[["It's red.","Merah."]]],
+  ["Ada berapa?","How many are there?",[["There are three.","Ada tiga."]],"How many untuk benda yang bisa dihitung."],
+  ["Kamu di mana?","Where are you?",[["I'm here!","Aku di sini!"],["I'm in my room.","Aku di kamar."]],"Where untuk tempat."],
+  ["Kamu sedang apa?","What are you doing?",[["I'm playing.","Aku sedang main."],["I'm drawing.","Aku sedang menggambar."]],"\"Sedang\" pakai are you + -ing."],
+  ["Kamu mau yang mana?","Which one do you want?",[["This one, please.","Yang ini."]]],
+  ["Siapa itu?","Who is that?",[["That's my friend.","Itu temanku."]],"Who untuk orang."],
+  ["Kenapa?","Why?",[["Because I'm tired.","Karena aku capek."]],"Jawaban Why diawali Because."],
+  ["Kamu suka?","Do you like it?",[["Yes, I love it!","Iya, suka sekali!"],["No, I don't.","Nggak suka."]]],
+  ["Boleh {P} bantu?","Can I help you?",[["Yes, please.","Iya, boleh."],["No, I can do it.","Nggak, aku bisa sendiri."]]],
+  ["Kapan?","When?",[["Tomorrow.","Besok."]],"When untuk waktu."]
+ ]}
+];
+
+// ===================== STATE =====================
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const ST={who:store.get("nb_who","ayah"),speed:store.get("nb_speed","slow"),fav:store.get("nb_fav",{}),known:store.get("nb_known",{}),tab:"frasa",sit:"pagi",q:"",custom:store.get("nb_custom",[])};
+const save=()=>{store.set("nb_who",ST.who);store.set("nb_speed",ST.speed);store.set("nb_fav",ST.fav);store.set("nb_known",ST.known);store.set("nb_custom",ST.custom);};
+const P=()=>ST.who==="ayah"?"Ayah":"Ibu", D=()=>ST.who==="ayah"?"Daddy":"Mommy";
+const fill=s=>String(s).replace(/\{P\}/g,P()).replace(/\{D\}/g,D());
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const ALL=SIT.flatMap(s=>s.items.map((it,i)=>({id:s.k+i,s,idn:it[0],en:it[1],ans:it[2]||[],tip:it[3]||""})));
+const allPhrases=()=>ALL.concat(ST.custom.map(c=>({...c,s:{k:"saya",e:"📝",n:"Kalimatku"}})));
+
+// ===================== SUARA =====================
+const SPEED={slow:{n:"🐢 Pelan",tts:0.7,loc:0.6},normal:{n:"🙂 Normal",tts:0.9,loc:0.85}};
+let tts=null, sample=null, sampleChecked=false;
+(async()=>{ await null; try{ if(window.claude&&claude.use){ tts=await claude.use("tts"); sample=await claude.use("sample"); } }catch(e){} sampleChecked=true; if(ST.tab==="terjemah") render(); })();
+let voice=null;
+function pickVoice(){ try{ const vs=speechSynthesis.getVoices(); voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/samantha|google|aria|jenny|female/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }catch(e){} }
+try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){}
+function say(text){
+  text=fill(text);
+  if(tts){ tts.speak(text,{language:"en",rate:SPEED[ST.speed].tts,voice:"airy"}).catch(e=>{ if(e&&(e.code==="not_granted"||e.code==="unavailable")){ tts=null; sayLocal(text); } }); return; }
+  sayLocal(text);
+}
+function sayLocal(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="en-US"; u.rate=SPEED[ST.speed].loc; if(voice) u.voice=voice; speechSynthesis.speak(u); }catch(e){} }
+
+// ===================== VIEW =====================
+const TABS=[["frasa","💬","Kalimat"],["terjemah","🔄","Terjemah"],["latihan","🎯","Latihan"],["fav","⭐","Favorit"]];
+function nav(){ $("#nav").innerHTML=TABS.map(([k,i,n])=>`<button class="${ST.tab===k?"on":""}" data-t="${k}"><span class="i">${i}</span>${n}</button>`).join(""); document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{ ST.tab=b.dataset.t; render(); window.scrollTo(0,0); }); }
+function phraseCard(p,opts={}){
+  const f=ST.fav[p.id];
+  return `<div class="ph">
+    <p class="idn">${esc(fill(p.idn))}</p>
+    <div class="en"><b>${esc(fill(p.en))}</b><button class="fav ${f?"on":""}" data-fav="${p.id}">${f?"★":"☆"}</button><button class="spk" data-say="${esc(p.en)}">🔊</button></div>
+    ${p.ans&&p.ans.length?`<div class="ans"><div class="t">Jawaban anak</div>${p.ans.map(a=>`<div class="a"><span>${esc(fill(a[0]))}<small>${esc(fill(a[1]))}</small></span><button class="spk sm" data-say="${esc(a[0])}">🔊</button></div>`).join("")}</div>`:""}
+    ${p.tip?`<div class="tip">💡 ${esc(fill(p.tip))}</div>`:""}
+  </div>`;
+}
+function bindCards(){
+  document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say));
+  document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{ const id=b.dataset.fav; if(ST.fav[id]) delete ST.fav[id]; else ST.fav[id]=1; save(); b.classList.toggle("on",!!ST.fav[id]); b.textContent=ST.fav[id]?"★":"☆"; });
+}
+function settings(){
+  return `<div class="card" style="padding:12px 14px"><div class="row" style="gap:10px">
+    <div style="flex:1"><div class="label" style="margin-bottom:6px">Saya</div><div class="seg" id="who">${[["ayah","👨 Ayah"],["ibu","👩 Ibu"]].map(([k,n])=>`<button class="${ST.who===k?"on":""}" data-v="${k}">${n}</button>`).join("")}</div></div>
+    <div style="flex:1"><div class="label" style="margin-bottom:6px">Suara</div><div class="seg" id="spd">${Object.entries(SPEED).map(([k,v])=>`<button class="${ST.speed===k?"on":""}" data-v="${k}">${v.n}</button>`).join("")}</div></div>
+  </div></div>`;
+}
+function bindSettings(){
+  document.querySelectorAll("#who button").forEach(b=>b.onclick=()=>{ ST.who=b.dataset.v; save(); render(); });
+  document.querySelectorAll("#spd button").forEach(b=>b.onclick=()=>{ ST.speed=b.dataset.v; save(); render(); say("Good morning, sweetie!"); });
+}
+function dayPick(){ const d=new Date(), seed=d.getFullYear()*400+d.getMonth()*32+d.getDate(); const out=[]; let x=seed; while(out.length<3){ x=(x*9301+49297)%233280; const p=ALL[x%ALL.length]; if(!out.includes(p)) out.push(p); } return out; }
+
+function render(){
+  nav();
+  const app=$("#app");
+  if(ST.tab==="frasa"){
+    const q=ST.q.trim().toLowerCase();
+    const list = q ? allPhrases().filter(p=>(fill(p.idn)+" "+p.en+" "+p.ans.map(a=>a.join(" ")).join(" ")).toLowerCase().includes(q)) : (SIT.find(s=>s.k===ST.sit)||SIT[0]).items.map((_,i)=>ALL.find(p=>p.id===ST.sit+i));
+    app.innerHTML=`<h1>Ngobrol Bareng Anak</h1><p class="sub">Kalimat bahasa Inggris sehari-hari untuk ${P()} dan anak, lengkap dengan kemungkinan jawaban anak. Ketuk 🔊 untuk mendengar.</p>
+      ${settings()}
+      ${!q?`<div class="card today"><p class="label">✨ 3 kalimat hari ini</p>${dayPick().map(p=>phraseCard(p)).join("")}</div>`:""}
+      <div class="search" style="margin-bottom:12px"><input id="q" placeholder="Cari kalimat… (misal: makan, tidur, capek)" value="${esc(ST.q)}"></div>
+      ${!q?`<div class="chips">${SIT.map(s=>`<button class="chip ${ST.sit===s.k?"on":""}" data-s="${s.k}">${s.e} ${s.n}</button>`).join("")}</div>`:""}
+      ${list.length?list.map(p=>phraseCard(p)).join(""):`<div class="card" style="text-align:center"><p style="margin:0 0 12px">Belum ada kalimat untuk "<b>${esc(ST.q)}</b>".</p><button class="btn" id="toTr">🔄 Terjemahkan kalimat ini</button></div>`}`;
+    bindSettings(); bindCards();
+    document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ ST.sit=b.dataset.s; render(); });
+    const inp=$("#q"); inp.oninput=()=>{ ST.q=inp.value; const pos=inp.selectionStart; render(); const n=$("#q"); n.focus(); n.setSelectionRange(pos,pos); };
+    if($("#toTr")) $("#toTr").onclick=()=>{ ST.tab="terjemah"; TR.text=ST.q; ST.q=""; render(); };
+  }
+  else if(ST.tab==="terjemah") renderTr();
+  else if(ST.tab==="latihan") renderPractice();
+  else if(ST.tab==="fav"){
+    const list=allPhrases().filter(p=>ST.fav[p.id]);
+    app.innerHTML=`<h1>⭐ Favorit</h1><p class="sub">Kalimat yang kamu tandai bintang. Bagus untuk dilatih setiap hari.</p>
+      ${list.length?`<button class="btn full" id="pf" style="margin-bottom:12px">🎯 Latihan kalimat favorit (${list.length})</button>${list.map(p=>phraseCard(p)).join("")}`:`<div class="card" style="text-align:center;color:var(--muted)">Belum ada favorit. Ketuk ☆ di kalimat mana pun.</div>`}`;
+    bindCards(); if($("#pf")) $("#pf").onclick=()=>{ PR.src="fav"; PR.list=null; ST.tab="latihan"; render(); };
+  }
+}
+
+// ===================== TERJEMAH (AI) =====================
+const TR={text:"",busy:false,res:null,err:""};
+function localMatch(t){ const w=t.toLowerCase().split(/\s+/).filter(x=>x.length>2); if(!w.length) return []; return ALL.map(p=>({p,s:w.filter(x=>(fill(p.idn)+" "+p.ans.map(a=>a[1]).join(" ")).toLowerCase().includes(x)).length})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.p); }
+function renderTr(){
+  const app=$("#app");
+  app.innerHTML=`<h1>🔄 Terjemah</h1><p class="sub">Tulis apa yang ingin kamu katakan ke anak dalam bahasa Indonesia, nanti keluar versi bahasa Inggris yang sederhana untuk anak, plus kemungkinan jawaban anak.</p>
+    ${settings()}
+    <div class="card">
+      <textarea id="tx" rows="3" placeholder="Contoh: Nak, ayo cepat pakai sepatu, kita sudah terlambat" style="width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);resize:vertical">${esc(TR.text)}</textarea>
+      <button class="btn full" id="go" style="margin-top:10px" ${TR.busy?"disabled":""}>${TR.busy?'<span class="spin" style="border-color:rgba(255,255,255,.4);border-top-color:#fff"></span>Menerjemahkan…':"Terjemahkan"}</button>
+      ${sampleChecked&&!sample?`<p class="note">Penerjemah AI hanya berjalan saat halaman dibuka di claude.ai. Di sini kamu tetap bisa mencari kalimat yang mirip dari daftar.</p>`:""}
+    </div>
+    <div id="out"></div>`;
+  bindSettings();
+  const tx=$("#tx"); tx.oninput=()=>{ TR.text=tx.value; };
+  $("#go").onclick=doTr;
+  drawTr();
+}
+function drawTr(){
+  const out=$("#out"); if(!out) return;
+  if(TR.err){ out.innerHTML=`<div class="card" style="color:#a33">${esc(TR.err)}</div>`+(TR.alt||""); bindCards(); return; }
+  if(!TR.res){ out.innerHTML=TR.alt||""; bindCards(); return; }
+  const r=TR.res, id="c_"+Math.abs([...TR.res.en].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));
+  const card={id,idn:TR.res.src,en:r.en,ans:(r.jawaban||[]).map(a=>[a.en,a.id]),tip:r.catatan||""};
+  out.innerHTML=`${phraseCard(card)}
+    ${(r.lain||[]).length?`<div class="card"><p class="label">Cara lain mengatakannya</p>${r.lain.map(x=>`<div class="ans a" style="display:flex;gap:8px;align-items:center;padding:5px 0"><span style="flex:1;font-size:16px">${esc(x)}</span><button class="spk sm" data-say="${esc(x)}">🔊</button></div>`).join("")}</div>`:""}
+    <button class="btn ghost full" id="keep">＋ Simpan ke Kalimatku (favorit)</button>`;
+  bindCards();
+  $("#keep").onclick=()=>{ if(!ST.custom.some(c=>c.id===id)){ ST.custom.push(card); } ST.fav[id]=1; save(); $("#keep").textContent="✓ Tersimpan di Favorit"; $("#keep").disabled=true; };
+}
+async function doTr(){
+  const t=TR.text.trim(); if(!t||TR.busy) return;
+  TR.err=""; TR.res=null; TR.alt="";
+  const near=localMatch(t);
+  const altHtml=near.length?`<p class="label" style="margin:16px 4px 8px">Kalimat mirip dari daftar</p>${near.map(p=>phraseCard(p)).join("")}`:"";
+  if(!sample){ TR.alt=altHtml||`<div class="card" style="color:var(--muted)">Tidak ada kalimat mirip di daftar.</div>`; drawTr(); return; }
+  TR.busy=true; renderTr();
+  const prompt=`Kamu membantu orang tua Indonesia yang baru belajar bahasa Inggris untuk berbicara dengan anaknya yang masih kecil (usia TK/SD awal). Orang tua adalah ${P()} (anak memanggilnya ${D()}).
+
+Kalimat dari orang tua: "${t}"
+
+Jika kalimat dalam bahasa Indonesia, terjemahkan ke bahasa Inggris yang:
+- alami, sederhana, pendek, dan hangat seperti yang diucapkan orang tua penutur asli kepada anak kecil;
+- tata bahasanya benar.
+Jika kalimatnya ternyata bahasa Inggris, perbaiki bila perlu dan jelaskan artinya.
+
+Beri juga 1-2 cara lain yang sama alaminya, 2-3 kemungkinan jawaban anak yang sederhana (bahasa Inggris + arti Indonesia), dan satu catatan singkat dalam bahasa Indonesia tentang kata/tata bahasa penting (maks. 25 kata).
+
+Balas HANYA JSON valid:
+{"en":"...","lain":["..."],"jawaban":[{"en":"...","id":"..."}],"catatan":"..."}`;
+  try{
+    const res=await sample(prompt,{modelTier:"quick"});
+    const m=String(res.text).match(/\{[\s\S]*\}/); const j=JSON.parse(m[0]);
+    if(!j.en) throw new Error("x");
+    TR.res={...j,src:t};
+  }catch(e){
+    TR.err=e&&e.code==="rate_limited"?"Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.":e&&e.code==="not_granted"?"Akses AI tidak diizinkan.":"Gagal menerjemahkan. Coba lagi.";
+    if(e&&e.code==="not_granted") sample=null;
+    TR.alt=altHtml;
+  }
+  TR.busy=false; renderTr();
+  if(TR.res) say(TR.res.en);
+}
+
+// ===================== LATIHAN =====================
+const PR={src:"all",list:null,i:0,show:false,done:0};
+function renderPractice(){
+  const app=$("#app");
+  if(!PR.list){
+    let pool=PR.src==="fav"?allPhrases().filter(p=>ST.fav[p.id]):PR.src==="all"?ALL:ALL.filter(p=>p.s.k===PR.src);
+    if(!pool.length) pool=ALL;
+    const fresh=shuffle(pool.filter(p=>!ST.known[p.id])), old=shuffle(pool.filter(p=>ST.known[p.id]));
+    PR.list=fresh.concat(old).slice(0,10); PR.i=0; PR.show=false; PR.done=0;
+  }
+  if(PR.i>=PR.list.length){
+    app.innerHTML=`<h1>🎯 Latihan</h1><div class="card flash"><div style="font-size:60px">🎉</div><div class="q">Selesai! ${PR.done} dari ${PR.list.length} kalimat sudah bisa.</div>
+      <button class="btn full" id="again">Latihan lagi</button></div>`;
+    $("#again").onclick=()=>{ PR.list=null; render(); }; return;
+  }
+  const p=PR.list[PR.i], knownN=ALL.filter(x=>ST.known[x.id]).length;
+  app.innerHTML=`<h1>🎯 Latihan</h1><p class="sub">Baca kalimat Indonesia, coba ucapkan bahasa Inggrisnya dengan suara keras, lalu cek jawabannya. Sudah hafal ${knownN} dari ${ALL.length} kalimat.</p>
+    <div class="chips">${[["all","🎲 Semua"],["fav","⭐ Favorit"],...SIT.map(s=>[s.k,s.e+" "+s.n])].map(([k,n])=>`<button class="chip ${PR.src===k?"on":""}" data-src="${k}">${n}</button>`).join("")}</div>
+    <div class="card flash">
+      <p class="label">${PR.i+1} / ${PR.list.length} · ${p.s.e} ${p.s.n}</p>
+      <div class="q">${esc(fill(p.idn))}</div>
+      ${PR.show?`<div class="a">${esc(fill(p.en))}</div><button class="spk" style="margin:0 auto 16px" data-say="${esc(p.en)}">🔊</button>
+        <div class="row"><button class="btn ghost" style="flex:1" id="no">😅 Belum</button><button class="btn" style="flex:1;background:var(--ok)" id="yes">✅ Sudah bisa</button></div>`
+        :`<button class="btn full" id="reveal">Lihat bahasa Inggrisnya</button>`}
+    </div>`;
+  bindCards();
+  document.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{ PR.src=b.dataset.src; PR.list=null; render(); });
+  if($("#reveal")) $("#reveal").onclick=()=>{ PR.show=true; render(); say(p.en); };
+  const next=(ok)=>{ if(ok){ ST.known[p.id]=1; PR.done++; } else delete ST.known[p.id]; save(); PR.i++; PR.show=false; render(); };
+  if($("#yes")) $("#yes").onclick=()=>next(true);
+  if($("#no")) $("#no").onclick=()=>next(false);
+}
+
+render();
+</script>
+</body>
+</html>
